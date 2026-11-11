@@ -4,8 +4,8 @@ Message Bus implementation in typescript.
 
 Available implementations:
 
--   RabbitMQ
--   Supabase queue
+- RabbitMQ
+- Supabase queue
 
 ## Installation
 
@@ -18,7 +18,7 @@ npm install akromkhasani/ts-msgbuzz
 Or with a specific version/branch:
 
 ```bash
-npm install akromkhasani/ts-msgbuzz#v2.0.0
+npm install akromkhasani/ts-msgbuzz#v3.0.0
 ```
 
 ## Usage
