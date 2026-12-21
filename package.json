@@ -7,7 +7,7 @@
     "scripts": {
         "build": "tsc",
         "prepare": "npm run build",
-        "test": "npm run build && node --enable-source-maps --test --experimental-test-coverage test/*.test.mts"
+        "test": "npm run build && node --enable-source-maps --test --experimental-test-coverage test/*.test.ts"
     },
     "keywords": [
         "typescript",
