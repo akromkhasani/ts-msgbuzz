@@ -60,7 +60,7 @@ export class SupabaseMessageBus implements MessageBus {
     ): Promise<void> {
         const { error } = await this.client.rpc('send', {
             queue_name: topicName,
-            message: { _body: message.toString() },
+            message: { b: message.toString() },
         })
         if (error) {
             throw new Error(error.message)
@@ -204,8 +204,8 @@ class SupabaseConsumer {
         this.breaker.break = true
     }
 
-    protected messageExpired(msg: { _headers?: Record<string, any> }): boolean {
-        const headers = (msg._headers || {}) as Record<string, any>
+    protected messageExpired(msg: { h?: Record<string, any> }): boolean {
+        const headers = (msg.h || {}) as Record<string, any>
         const retryCount = headers['x-retry-count']
         const maxRetries = headers['x-max-retries']
 
@@ -256,7 +256,7 @@ class SupabaseConsumer {
                         continue
                     }
                     promises.push(
-                        this.callback(confirm, Buffer.from(message._body))
+                        this.callback(confirm, Buffer.from(message.b))
                     )
                 }
                 await Promise.all(promises)
@@ -274,8 +274,8 @@ class SupabaseConsumerConfirm implements ConsumerConfirm {
         private readonly topicName: string,
         private readonly messageId: number,
         private readonly message: {
-            _headers?: Record<string, any>
-            _body?: any
+            h?: Record<string, any>
+            b?: any
         }
     ) {}
 
@@ -307,14 +307,14 @@ class SupabaseConsumerConfirm implements ConsumerConfirm {
         delay = Math.max(delay, 0)
         maxRetries = Math.max(maxRetries, 1)
 
-        const _headers = (this.message._headers || {}) as Record<string, any>
-        _headers['x-retry-count'] = (_headers['x-retry-count'] || 0) + 1
-        _headers['x-max-retries'] = maxRetries
+        const headers = (this.message.h || {}) as Record<string, any>
+        headers['x-retry-count'] = (headers['x-retry-count'] || 0) + 1
+        headers['x-max-retries'] = maxRetries
 
         try {
             const { error } = await this.client.rpc('send', {
                 queue_name: this.topicName,
-                message: { _headers, _body: this.message._body },
+                message: { h: headers, b: this.message.b },
                 sleep_seconds: Math.ceil(delay / 1000),
             })
             if (error) {
