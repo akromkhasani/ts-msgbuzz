@@ -1,3 +1,4 @@
+import { logger, sleep } from './utils'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import {
     ConsumerConfirm,
@@ -6,7 +7,6 @@ import {
     NoMessageCallback,
     RetryOptions,
 } from './generic'
-import { logger, sleep } from './utils'
 
 type Client = SupabaseClient<any, any, 'pgmq_public', any, any>
 
