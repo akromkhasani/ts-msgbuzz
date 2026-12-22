@@ -7,7 +7,10 @@
     "scripts": {
         "build": "tsc",
         "prepare": "npm run build",
-        "test": "npm run build && node --enable-source-maps --test --experimental-test-coverage test/*.test.ts"
+        "test": "npm run build && node --enable-source-maps --test --experimental-test-coverage test/*.test.ts",
+        "infra-up": "docker compose --env-file .env-test -f test/docker-compose.yaml up -d --wait",
+        "infra-down": "docker compose -f test/docker-compose.yaml down -v",
+        "test:integration": "npm run build && npm run infra-up && sleep 5 && node --env-file=.env-test --enable-source-maps --test test/rabbitmq.integration.ts && npm run infra-down"
     },
     "keywords": [
         "typescript",
