@@ -18,7 +18,7 @@ npm install akromkhasani/ts-msgbuzz
 Or with a specific version/branch:
 
 ```bash
-npm install akromkhasani/ts-msgbuzz#v3.0.0
+npm install akromkhasani/ts-msgbuzz#v3.1.0
 ```
 
 ## Usage
@@ -71,6 +71,20 @@ async function main() {
 }
 
 main().catch(console.log)
+```
+
+## Testing
+
+Run the unit tests with:
+
+```bash
+npm test
+```
+
+Run the RabbitMQ integration test against the provided Docker Compose service with:
+
+```bash
+npm run test:integration
 ```
 
 ## License

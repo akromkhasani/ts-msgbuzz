@@ -1,0 +1,19 @@
+services:
+    rabbitmq:
+        image: rabbitmq:4-management-alpine
+        restart: unless-stopped
+        environment:
+            RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-guest}
+            RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASS:-guest}
+        ports:
+            - '127.0.0.1:${RABBITMQ_PORT:-5672}:5672'
+        healthcheck:
+            test:
+                - 'CMD'
+                - 'rabbitmq-diagnostics'
+                - '-q'
+                - 'ping'
+            interval: 15s
+            timeout: 5s
+            retries: 5
+            start_period: 30s
