@@ -18,7 +18,7 @@ npm install akromkhasani/ts-msgbuzz
 Or with a specific version/branch:
 
 ```bash
-npm install akromkhasani/ts-msgbuzz#v3.0.0
+npm install akromkhasani/ts-msgbuzz#v3.1.0
 ```
 
 ## Usage
