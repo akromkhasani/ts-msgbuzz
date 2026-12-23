@@ -1,6 +1,6 @@
 {
     "name": "@akromkhasani/ts-msgbuzz",
-    "version": "3.0.0",
+    "version": "3.1.0",
     "description": "Generic message bus abstraction. Supported implementation: RabbitMQ, Supabase Queue (optional).",
     "main": "dist/index.js",
     "types": "dist/index.d.ts",
