@@ -136,6 +136,39 @@ it(
 )
 
 it(
+    'delivers a message to only one consumer in the same group',
+    { timeout: 10_000 },
+    async (t) => {
+        const url = getRabbitMqUrl()
+        const topic = `integration-competing-${randomUUID()}`
+        const busA = new RabbitMqMessageBus(url)
+        const busB = new RabbitMqMessageBus(url)
+        const received = waitForMessage('competing consumer')
+        const consumers: string[] = []
+
+        addBusCleanup(t, busA)
+        addBusCleanup(t, busB)
+
+        busA.on(topic, 'shared-group', async (confirm, message) => {
+            consumers.push('consumer-a')
+            received.resolve(message.toString())
+            await confirm.ack()
+        })
+        busB.on(topic, 'shared-group', async (confirm, message) => {
+            consumers.push('consumer-b')
+            received.resolve(message.toString())
+            await confirm.ack()
+        })
+
+        await Promise.all([busA.startConsuming(), busB.startConsuming()])
+        await busA.publish(topic, Buffer.from('one delivery'))
+
+        assert.equal(await received.received, 'one delivery')
+        assert.equal(consumers.length, 1)
+    }
+)
+
+it(
     'consumes higher-priority messages first',
     { timeout: 10_000 },
     async (t) => {
@@ -207,6 +240,49 @@ it(
         await bus.publish(topic, Buffer.from('retry me'))
         assert.equal(await received, 'retried')
         assert.equal(attempts, 2)
+    }
+)
+
+it(
+    'dead-letters a message after it exhausts its retries',
+    { timeout: 10_000 },
+    async (t) => {
+        const url = getRabbitMqUrl()
+        const bus = new RabbitMqMessageBus(url)
+        const topic = `integration-retry-dlx-${randomUUID()}`
+        const group = 'retry-limit-worker'
+        const queueName = `${topic}.${group}__failed`
+        let attempts = 0
+
+        addBusCleanup(t, bus)
+        bus.on(topic, group, async (confirm) => {
+            attempts++
+            await confirm.retry({ delay: 50, maxRetries: 1 })
+        })
+
+        await bus.startConsuming()
+        await bus.publish(topic, Buffer.from('exhaust retries'))
+
+        const amqp = require('amqplib')
+        const connection = await amqp.connect(url)
+        try {
+            const channel = await connection.createChannel()
+            await channel.assertQueue(queueName, { durable: true })
+
+            let deadLetter: any
+            for (let attempt = 0; attempt < 50 && !deadLetter; attempt++) {
+                deadLetter = await channel.get(queueName, { noAck: true })
+                if (!deadLetter) {
+                    await new Promise((resolve) => setTimeout(resolve, 100))
+                }
+            }
+
+            assert.ok(deadLetter, 'expected message in the dead-letter queue')
+            assert.equal(deadLetter.content.toString(), 'exhaust retries')
+            assert.equal(attempts, 1)
+        } finally {
+            await connection.close()
+        }
     }
 )
 
